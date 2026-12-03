@@ -370,6 +370,10 @@ func executeSubFields(p executeFieldsParams, result *Result, resultPool ResultPo
 		}
 		finalResults[responseName] = resolved
 	}
+	// every selected field skipped is still an object, not null
+	if finalResults == nil {
+		finalResults = resultPool.GetObjectFor(result, 0)
+	}
 
 	return finalResults
 }

@@ -406,7 +406,12 @@ func valueFromAST(valueAST ast.Value, ttype Input, variables map[string]interfac
 		values := []interface{}{}
 		if valueAST, ok := valueAST.(*ast.ListValue); ok {
 			for _, itemAST := range valueAST.Values {
-				values = append(values, valueFromAST(itemAST, ttype.OfType, variables))
+				item := valueFromAST(itemAST, ttype.OfType, variables)
+				// a null element is nil to the resolver, as addValueOrNull does for arguments and fields
+				if _, ok := item.(nullValue); ok {
+					item = nil
+				}
+				values = append(values, item)
 			}
 			return values
 		}
